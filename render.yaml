@@ -1,0 +1,22 @@
+# Render Blueprint: one free web service built from the Dockerfile. Secrets are entered in the Render dashboard (sync: false).
+services:
+  - type: web
+    name: schemasentinel
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL        # Neon connection string (postgresql://...?sslmode=require)
+        sync: false
+      - key: SS_ADMIN_TOKEN      # password for /admin (long random value)
+        sync: false
+      - key: OLLAMA_BASE_URL     # https://<laptop>.<tailnet>.ts.net  (printed by scripts/llm_online.ps1)
+        sync: false
+      - key: OLLAMA_AUTH_TOKEN   # must equal SS_LLM_GATEWAY_TOKEN in the laptop's .env
+        sync: false
+      - key: SS_LLM_ENABLED      # nothing is sent to the laptop until you switch the LLM on at /admin
+        value: "0"
+      - key: CORS_ORIGINS        # UI and API share one origin; nothing else needs CORS
+        value: ""
