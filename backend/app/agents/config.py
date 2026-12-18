@@ -60,7 +60,7 @@ class AgentConfig:
         roots = tuple(p for p in os.environ.get("SS_REPO_ROOTS", "").split(os.pathsep) if p)
         return cls(
             llm_provider=os.environ.get("LLM_PROVIDER", "ollama").strip().lower(),
-            ollama_base_url=os.environ.get("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/"),
+            ollama_base_url=os.environ.get("OLLAMA_BASE_URL", "http://127.0.0.1:11434").strip().rstrip("/"),  # tolerate pasted whitespace
             ollama_model=os.environ.get("OLLAMA_MODEL", "qwen3.5:4b"),
             ollama_num_ctx=_int("OLLAMA_NUM_CTX", 8192, 1024, 131072),
             ollama_temperature=_float("OLLAMA_TEMPERATURE", 0.0, 0.0, 2.0),

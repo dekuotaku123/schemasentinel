@@ -141,3 +141,8 @@ def test_admin_throttles_repeated_failures():
     # even the right password is refused while the client is locked out
     r = c.get("/api/v1/admin/session", headers={"Authorization": f"Bearer {TOKEN}"})
     assert r.status_code == 429 and r.json()["error"]["code"] == "too_many_attempts"
+
+
+def test_base_url_tolerates_pasted_whitespace(monkeypatch):
+    monkeypatch.setenv("OLLAMA_BASE_URL", "  https://laptop.example.ts.net/\r\n")
+    assert AgentConfig.from_env().ollama_base_url == "https://laptop.example.ts.net"
