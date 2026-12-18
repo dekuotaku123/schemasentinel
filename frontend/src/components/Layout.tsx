@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { LogoMark, Wordmark } from "./Logo";
-import { Activity, Database, FileText, FlaskConical, GitBranch, LayoutDashboard, Plus, Settings as SettingsIcon, ShieldAlert, Bot, List } from "lucide-react";
+import { Activity, Database, FileText, KeyRound, FlaskConical, GitBranch, LayoutDashboard, Plus, Settings as SettingsIcon, ShieldAlert, Bot, List } from "lucide-react";
 import { type AnalysisOut, type LlmStatus, type Page, get } from "../lib/api";
 import { useAsync, useLocalStorage } from "../lib/hooks";
 import { Pill, statusTone } from "./ui";
@@ -47,6 +47,7 @@ export default function Layout() {
           </select>
           {items.map((i) => <NavLink key={i.label} to={i.to} className={link}><i.icon className="size-4" />{i.label}</NavLink>)}
           <div className="pt-4"><NavLink to="/settings" className={link}><SettingsIcon className="size-4" />Settings</NavLink></div>
+          <NavLink to="/admin" className={link}><KeyRound className="size-4" />Admin</NavLink>
         </nav>
         <div className="space-y-1 border-t border-line p-3 text-[12px]">
           <div className="flex items-center justify-between"><span className="text-muted">API</span>{health.loading ? <span className="text-faint">…</span> : <Pill t={apiOk ? "ok" : "bad"}>{apiOk ? "online" : "offline"}</Pill>}</div>

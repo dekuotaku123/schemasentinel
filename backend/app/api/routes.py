@@ -18,6 +18,7 @@ from app.agents.llm import llm_status
 from app.agents.report import render_markdown
 from app.api.deps import Paging, analysis_dep, get_ctx, get_db
 from app.core.errors import ApiError, bad_request, not_found
+from app.core.llm_switch import switch
 from app.core.security import resolve_repo_path
 from app.models import (
     AgentEvent,
@@ -107,8 +108,9 @@ def health_dependencies(request: Request, db: Session = Depends(get_db), ctx: Ct
 @router.get("/llm/status", tags=["llm"])
 def get_llm_status(ctx: Ctx = Depends(get_ctx)) -> dict:
     """Actual local-model configuration and availability.  No secrets are involved or returned."""
-    return {**llm_status(ctx.agent_config), "configuration": ctx.agent_config.public(),
-            "modes": {"deterministic": "always available; no model is used", "live": "requires Ollama and the configured model"}}
+    return {**llm_status(ctx.agent_config), "configuration": ctx.agent_config.public(), "switch": switch.state(),
+            "modes": {"deterministic": "always available; no model is used",
+                      "live": "requires Ollama, the configured model, and the administrator's LLM switch to be on"}}
 
 
 # ------------------------------------------------------------------------------------------------------------ repositories

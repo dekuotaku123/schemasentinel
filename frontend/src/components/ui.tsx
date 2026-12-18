@@ -19,7 +19,7 @@ export function Pill({ children, t = "neutral", title }: { children: ReactNode; 
 export function statusTone(s: string): keyof typeof tone {
   if (["EXECUTED", "OK", "SUCCEEDED", "COMPLETED", "COMPATIBLE", "CLEAN", "ready", "ok", "DIRECT", "EXECUTION_VERIFIED", "DATA_VERIFIED", "SYNTHETIC_DATA_VERIFIED", "STATICALLY_DETERMINED", "VERIFIED", "MATCH"].includes(s)) return "ok";
   if (["FAILED", "INCOMPATIBLE", "ERROR", "BASELINE_FAILED", "REJECTED", "LLM_UNAVAILABLE", "unreachable", "unavailable", "DIFFERENCE"].includes(s)) return "bad";
-  if (["INCOMPLETE", "PARTIAL", "BLOCKED", "MANUAL_REVIEW", "SKIPPED", "SKIPPED_UNRESOLVED", "model_missing", "NOT_TESTED", "NOT_RUN", "INFERRED", "RUNNING", "QUEUED", "COMPLETED_WITH_LIMITATIONS", "ROLLED_BACK", "TIMED_OUT"].includes(s) || s.startsWith("SKIPPED")) return "warn";
+  if (["INCOMPLETE", "PARTIAL", "BLOCKED", "MANUAL_REVIEW", "SKIPPED", "SKIPPED_UNRESOLVED", "model_missing", "disabled", "NOT_TESTED", "NOT_RUN", "INFERRED", "RUNNING", "QUEUED", "COMPLETED_WITH_LIMITATIONS", "ROLLED_BACK", "TIMED_OUT"].includes(s) || s.startsWith("SKIPPED")) return "warn";
   if (s === "UNVERIFIED" || s === "UNRESOLVED") return "unv";
   return "neutral";
 }

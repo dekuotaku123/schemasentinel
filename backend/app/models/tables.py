@@ -290,3 +290,11 @@ class Job(Base):
                       Index("ix_jobs_analysis", "analysis_id", "created_at"))
 
 
+class AppSetting(Base):
+    """Small key/value store for runtime settings changed by an administrator (e.g. the LLM switch). Never holds secrets."""
+    __tablename__ = "app_settings"
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    value: Mapped[dict] = mapped_column(Json, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, nullable=False)
+
+

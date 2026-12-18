@@ -76,7 +76,7 @@ def add_inline(client, aid, name="001_drop_email.sql", content=DROP_EMAIL):
 def test_health_and_dependencies(client):
     assert client.get("/api/v1/health").json()["status"] == "ok"
     d = client.get("/api/v1/health/dependencies").json()
-    assert d["database"]["status"] == "ok" and d["database"]["migration_revision"] == "0001"
+    assert d["database"]["status"] == "ok" and d["database"]["migration_revision"] == "0002"
     assert d["sandbox_local_postgres"]["status"] == "ok" and d["llm"]["status"] == "unreachable"
     assert d["sandbox_docker"]["status"] in ("ok", "unavailable") and str(REPOS) in d["repository_roots"]
 

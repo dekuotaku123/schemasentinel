@@ -12,6 +12,7 @@ import Investigation from "./pages/Investigation";
 import ReportPage from "./pages/ReportPage";
 import Settings from "./pages/Settings";
 import Home from "./pages/Home";
+import Admin from "./pages/Admin";
 
 export default function App() {
   return (
@@ -31,6 +32,7 @@ export default function App() {
           <Route path="report" element={<ReportPage />} />
         </Route>
         <Route path="settings" element={<Settings />} />
+        <Route path="admin" element={<Admin />} />
         <Route path="*" element={<div className="p-6 text-muted">Page not found.</div>} />
       </Route>
     </Routes>

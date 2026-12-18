@@ -13,8 +13,11 @@ from fastapi.responses import FileResponse, JSONResponse
 
 from app import __version__
 from app.agents.config import AgentConfig
+from app.api.admin import load_stored_switch
+from app.api.admin import router as admin_router
 from app.api.routes import router
 from app.core.errors import ApiError
+from app.core.llm_switch import switch
 from app.core.settings import Settings, get_settings, load_env_file
 from app.database.session import make_engine, make_session_factory
 from app.services.analysis import Ctx
@@ -28,13 +31,16 @@ def create_app(settings: Settings | None = None, *, agent_config: AgentConfig | 
     load_env_file()
     settings = settings or get_settings()
     logging.basicConfig(level=getattr(logging, settings.log_level.upper(), logging.INFO))
-    engine = make_engine(settings.database_url)
+    engine = make_engine(settings.database_url, idle_in_transaction_timeout_ms=(settings.job_timeout_seconds + 60) * 1000)
     sf = make_session_factory(engine)
     cfg = agent_config or AgentConfig.from_env()
     jobs = JobManager(settings, sf)
+    switch.configure_default(settings.llm_enabled_default)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        load_stored_switch(sf)
+        log.info("LLM requests are %s; admin panel %s", "ON" if switch.enabled else "OFF", "enabled" if settings.admin_enabled else "disabled")
         n = jobs.reap_orphans()
         if n:
             log.warning("marked %s interrupted job(s) as FAILED", n)
@@ -48,7 +54,7 @@ def create_app(settings: Settings | None = None, *, agent_config: AgentConfig | 
     app.state.settings, app.state.engine, app.state.session_factory, app.state.jobs = settings, engine, sf, jobs
     app.state.ctx = Ctx(settings=settings, agent_config=cfg, session_factory=sf)
     app.state.sandbox_cluster = sandbox_cluster
-    app.add_middleware(CORSMiddleware, allow_origins=settings.cors_list, allow_methods=["GET", "POST", "PUT", "DELETE"], allow_headers=["Content-Type"],
+    app.add_middleware(CORSMiddleware, allow_origins=settings.cors_list, allow_methods=["GET", "POST", "PUT", "DELETE"], allow_headers=["Content-Type", "Authorization"],
                        max_age=600)
 
     @app.middleware("http")
@@ -81,6 +87,7 @@ def create_app(settings: Settings | None = None, *, agent_config: AgentConfig | 
                             headers={"X-Request-ID": rid, "X-Content-Type-Options": "nosniff"})
 
     app.include_router(router)
+    app.include_router(admin_router)
     _mount_frontend(app, settings)
     return app
 

@@ -2,6 +2,7 @@ from app.models.base import Base
 from app.models.tables import (
     AgentEvent,
     Analysis,
+    AppSetting,
     CodeDependency,
     CodeFile,
     CompatibilityTest,
@@ -20,6 +21,7 @@ from app.models.tables import (
 __all__ = [
     "AgentEvent",
     "Analysis",
+    "AppSetting",
     "Base",
     "CodeDependency",
     "CodeFile",

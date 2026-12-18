@@ -10,6 +10,7 @@ from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
+ADMIN_TOKEN_MIN_LENGTH = 16
 
 
 class Settings(BaseSettings):
@@ -30,10 +31,19 @@ class Settings(BaseSettings):
     max_page_size: int = 200
     log_level: str = "INFO"
     frontend_dist: str = Field(default="", validation_alias="SS_FRONTEND_DIST")  # built UI to serve; default = <repo>/frontend/dist when present
+    # Admin panel. Empty = the admin API is disabled. Must be at least ADMIN_TOKEN_MIN_LENGTH characters to be accepted.
+    admin_token: str = Field(default="", validation_alias="SS_ADMIN_TOKEN", repr=False)
+    # Initial LLM switch position until an administrator changes it (the change is stored and wins afterwards).
+    llm_enabled_default: bool = Field(default=True, validation_alias="SS_LLM_ENABLED")
 
     @field_validator("database_url")
     @classmethod
     def _pg(cls, v: str) -> str:
+        v = v.strip()
+        # Hosted providers (Neon, Render, Heroku-style) hand out postgres:// or postgresql:// URLs; use the installed psycopg 3 driver.
+        for prefix in ("postgres://", "postgresql://"):
+            if v.startswith(prefix):
+                v = "postgresql+psycopg://" + v[len(prefix):]
         if not v.startswith("postgresql"):
             raise ValueError("DATABASE_URL must be a PostgreSQL URL (postgresql+psycopg://...)")
         return v
@@ -48,6 +58,10 @@ class Settings(BaseSettings):
     def frontend_path(self) -> Path | None:
         d = Path(self.frontend_dist).expanduser().resolve() if self.frontend_dist.strip() else (REPO_ROOT / "frontend" / "dist")
         return d if (d / "index.html").is_file() else None
+
+    @property
+    def admin_enabled(self) -> bool:
+        return len(self.admin_token.strip()) >= ADMIN_TOKEN_MIN_LENGTH
 
     @property
     def cors_list(self) -> list[str]:

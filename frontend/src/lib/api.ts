@@ -75,7 +75,14 @@ export interface DepEdge { source: string; target: string; kind: string; confide
 export interface DepGraph { layers: string[]; nodes: DepNode[]; edges: DepEdge[]; truncated: boolean }
 export interface DepRow { dep_id: string; file: string; line: number; kind: string; table: string; columns?: string | null; function?: string | null; confidence: string; snippet: string; query_source?: string; resolution?: string; notes?: string[]; model_class?: string | null }
 export interface EventRow { id: number; job_id?: string | null; seq: number; ts: string; type: string; node?: string | null; tool?: string | null; status?: string | null; summary?: string | null; data: Record<string, unknown> }
-export interface LlmStatus { status: string; reachable: boolean; model_installed: boolean; detail: string; provider: string; base_url: string; model: string; configured_mode: string; pull_command: string; installed_models?: string[]; configuration: Record<string, unknown> }
+export interface LlmSwitchState { enabled: boolean; changed_at: string | null; source: "default" | "stored" }
+export interface LlmStatus { status: string; reachable: boolean; model_installed: boolean; detail: string; provider: string; base_url: string; model: string; configured_mode: string; pull_command: string; installed_models?: string[]; configuration: Record<string, unknown>; switch?: LlmSwitchState }
+export interface AdminLlm extends LlmSwitchState { model: string; status: string; detail: string }
+
+/** Admin API calls carry the admin password as a bearer token. */
+export const adminGet = <T,>(p: string, token: string) => request<T>(`/admin${p}`, { headers: { Authorization: `Bearer ${token}` } });
+export const adminPut = <T,>(p: string, token: string, json: unknown) =>
+  request<T>(`/admin${p}`, { method: "PUT", json, headers: { Authorization: `Bearer ${token}` } });
 export interface HealthDeps {
   database: { status: string; migration_revision?: string; detail?: string }; sandbox_local_postgres: { status: string; detail: string }; sandbox_docker: { status: string; detail: string };
   git: { status: string }; llm: { status: string; detail: string; model: string }; repository_roots: string[]; limits: Record<string, unknown>; configured_mode: string; overall: string;

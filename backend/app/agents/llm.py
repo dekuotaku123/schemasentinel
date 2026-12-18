@@ -16,6 +16,7 @@ import httpx
 from pydantic import ValidationError
 
 from app.agents.config import AgentConfig
+from app.core.llm_switch import DISABLED_DETAIL, llm_enabled
 
 
 class LLMError(Exception):
@@ -72,10 +73,12 @@ class OllamaLLM:
             self._cache[key] = self._cls(
                 model=self.cfg.ollama_model, base_url=self.cfg.ollama_base_url, num_ctx=self.cfg.ollama_num_ctx,
                 temperature=self.cfg.ollama_temperature, format=schema or "json",
-                client_kwargs={"timeout": self.cfg.ollama_timeout_seconds})
+                client_kwargs={"timeout": self.cfg.ollama_timeout_seconds, "headers": self.cfg.ollama_headers})
         return self._cache[key]
 
     def generate_json(self, system: str, user: str, *, schema: dict | None = None) -> dict:
+        if not llm_enabled():  # checked before every request, so switching off takes effect mid-run too
+            raise LLMError("LLM requests were switched off by the administrator")
         try:
             msg = self._client(schema).invoke([("system", system), ("human", user)])
         except Exception as ex:  # noqa: BLE001 - network/model errors are reported, never leaked as stack traces
@@ -138,18 +141,21 @@ class LLMTracker:
 
 def llm_status(cfg: AgentConfig, timeout: float = 3.0) -> dict:
     """Honest availability report for the local model.  Never raises."""
-    base = {"provider": cfg.llm_provider, "base_url": cfg.ollama_base_url, "model": cfg.ollama_model, "configured_mode": cfg.agent_mode,
+    base = {"provider": cfg.llm_provider, "base_url": cfg.display_base_url, "model": cfg.ollama_model, "configured_mode": cfg.agent_mode,
             "pull_command": f"ollama pull {cfg.ollama_model}"}
+    if not llm_enabled():  # no probe is sent either
+        return {**base, "status": "disabled", "reachable": False, "model_installed": False, "detail": DISABLED_DETAIL}
     if cfg.llm_provider != "ollama":
         return {**base, "status": "unsupported_provider", "reachable": False, "model_installed": False,
                 "detail": f"provider '{cfg.llm_provider}' is not supported (only 'ollama')"}
     try:
-        r = httpx.get(f"{cfg.ollama_base_url}/api/tags", timeout=timeout)
+        r = httpx.get(f"{cfg.ollama_base_url}/api/tags", timeout=timeout, headers=cfg.ollama_headers)
         r.raise_for_status()
         names = [m.get("name", "") for m in r.json().get("models", [])]
     except Exception as ex:  # noqa: BLE001
+        where = f" at {cfg.ollama_base_url}" if cfg.expose_llm_url else ""
         return {**base, "status": "unreachable", "reachable": False, "model_installed": False,
-                "detail": f"Ollama is not reachable at {cfg.ollama_base_url} ({type(ex).__name__}). Deterministic mode still works."}
+                "detail": f"Ollama is not reachable{where} ({type(ex).__name__}). Deterministic mode still works."}
     want = cfg.ollama_model
     installed = want in names or (":" not in want and f"{want}:latest" in names)
     if not installed:

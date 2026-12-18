@@ -387,7 +387,7 @@ export default function Home() {
             </div>
             <div className="hp-in mt-10 flex flex-wrap gap-2" style={{ animationDelay: "940ms" }}>
               <StatusChip ok={apiOk} label="API" value={apiOk === undefined ? "…" : apiOk ? "online" : "offline"} />
-              <StatusChip ok={llmOk} label="Model" value={llm.data ? `${llm.data.model}` : llm.error ? "unreachable" : "…"} />
+              <StatusChip ok={llmOk} label="AI" value={llm.data ? (llm.data.status === "ready" ? "online" : llm.data.status === "disabled" ? "off" : "offline") : llm.error ? "unreachable" : "…"} />
               <StatusChip ok={analyses.data ? true : undefined} label="Analyses" value={analyses.data ? String(analyses.data.total) : analyses.error ? "–" : "…"} />
             </div>
           </div>
