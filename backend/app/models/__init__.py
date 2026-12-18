@@ -1,0 +1,37 @@
+from app.models.base import Base
+from app.models.tables import (
+    AgentEvent,
+    Analysis,
+    CodeDependency,
+    CodeFile,
+    CompatibilityTest,
+    Evidence,
+    Finding,
+    Job,
+    Migration,
+    MigrationStatement,
+    Recommendation,
+    Repository,
+    SchemaObject,
+    SchemaSnapshot,
+    TestResult,
+)
+
+__all__ = [
+    "AgentEvent",
+    "Analysis",
+    "Base",
+    "CodeDependency",
+    "CodeFile",
+    "CompatibilityTest",
+    "Evidence",
+    "Finding",
+    "Job",
+    "Migration",
+    "MigrationStatement",
+    "Recommendation",
+    "Repository",
+    "SchemaObject",
+    "SchemaSnapshot",
+    "TestResult",
+]

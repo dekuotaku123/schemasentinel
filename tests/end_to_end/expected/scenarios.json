@@ -1,0 +1,257 @@
+{
+  "_comment": "Independent ground truth for the ten demo scenarios. Written from the SQL semantics of each migration and the demo repository's code, NOT copied from SchemaSentinel output. Never packaged with, or readable by, the agent. `severity_in` is the set of acceptable overall severities; `rules` must all be present; `forbidden_rules` must be absent; `statements` are the expected sandbox outcomes in order (status, sqlstate); `broken_functions` are application functions whose query/ORM use must be reported as broken by the migration; `unbroken_files` must NOT be reported.",
+  "scenarios": {
+    "01_safe_addition": {
+      "severity_in": [
+        "INFORMATIONAL",
+        "LOW",
+        null
+      ],
+      "rules": [],
+      "forbidden_rules": [
+        "SS-R001",
+        "SS-R002",
+        "SS-R003",
+        "SS-R006",
+        "SS-R010"
+      ],
+      "statements": [
+        [
+          "EXECUTED",
+          null
+        ]
+      ],
+      "sandbox_status": "COMPLETED",
+      "broken_functions": [],
+      "max_broken": 0
+    },
+    "02_drop_column": {
+      "severity_in": [
+        "CRITICAL"
+      ],
+      "rules": [
+        "SS-R001",
+        "SS-R010"
+      ],
+      "statements": [
+        [
+          "EXECUTED",
+          null
+        ]
+      ],
+      "sandbox_status": "COMPLETED",
+      "broken_functions": [
+        "UserRepository.get_by_email",
+        "OrderRepository.totals_with_email"
+      ],
+      "affected_files": [
+        "app/repositories/user_repository.py",
+        "app/repositories/order_repository.py",
+        "app/models/base.py"
+      ],
+      "unbroken_files": [
+        "app/repositories/payment_repository.py",
+        "app/repositories/audit_repository.py"
+      ]
+    },
+    "03_rename_column": {
+      "severity_in": [
+        "HIGH",
+        "CRITICAL"
+      ],
+      "rules": [
+        "SS-R003"
+      ],
+      "statements": [
+        [
+          "EXECUTED",
+          null
+        ]
+      ],
+      "sandbox_status": "COMPLETED",
+      "broken_functions": [
+        "UserRepository.get_by_email",
+        "OrderRepository.totals_with_email"
+      ],
+      "affected_files": [
+        "app/repositories/user_repository.py",
+        "app/repositories/order_repository.py"
+      ],
+      "unbroken_files": [
+        "app/repositories/payment_repository.py",
+        "app/repositories/audit_repository.py"
+      ]
+    },
+    "04_required_column": {
+      "severity_in": [
+        "HIGH",
+        "CRITICAL"
+      ],
+      "rules": [
+        "SS-R006"
+      ],
+      "statements": [
+        [
+          "FAILED",
+          "23502"
+        ]
+      ],
+      "sandbox_status": "FAILED",
+      "broken_functions": [],
+      "unbroken_files": [
+        "app/repositories/payment_repository.py"
+      ]
+    },
+    "05_type_narrowing": {
+      "severity_in": [
+        "HIGH",
+        "CRITICAL"
+      ],
+      "rules": [
+        "SS-R004"
+      ],
+      "statements": [
+        [
+          "FAILED",
+          "22001"
+        ]
+      ],
+      "sandbox_status": "FAILED",
+      "broken_functions": []
+    },
+    "06_drop_table": {
+      "severity_in": [
+        "CRITICAL"
+      ],
+      "rules": [
+        "SS-R002",
+        "SS-R010"
+      ],
+      "statements": [
+        [
+          "EXECUTED",
+          null
+        ]
+      ],
+      "sandbox_status": "COMPLETED",
+      "broken_functions": [
+        "PaymentRepository.total_paid",
+        "payments_by_method"
+      ],
+      "affected_files": [
+        "app/repositories/payment_repository.py",
+        "app/queries/reports.py"
+      ],
+      "unbroken_files": [
+        "app/repositories/audit_repository.py",
+        "app/repositories/user_repository.py"
+      ]
+    },
+    "07_foreign_key": {
+      "severity_in": [
+        "HIGH",
+        "CRITICAL"
+      ],
+      "rules": [
+        "SS-R011"
+      ],
+      "statements": [
+        [
+          "FAILED",
+          "23503"
+        ]
+      ],
+      "sandbox_status": "FAILED",
+      "broken_functions": []
+    },
+    "08_unique_constraint": {
+      "severity_in": [
+        "HIGH",
+        "CRITICAL"
+      ],
+      "rules": [
+        "SS-R007"
+      ],
+      "statements": [
+        [
+          "FAILED",
+          "23505"
+        ]
+      ],
+      "sandbox_status": "FAILED",
+      "broken_functions": []
+    },
+    "09_index_large_table": {
+      "severity_in": [
+        "LOW",
+        "MEDIUM"
+      ],
+      "rules": [
+        "SS-R008"
+      ],
+      "forbidden_rules": [
+        "SS-R001",
+        "SS-R002",
+        "SS-R003",
+        "SS-R010"
+      ],
+      "statements": [
+        [
+          "EXECUTED",
+          null
+        ]
+      ],
+      "sandbox_status": "COMPLETED",
+      "broken_functions": [],
+      "max_broken": 0,
+      "forbidden_phrases": [
+        "will take hours",
+        "will take minutes",
+        "will take seconds",
+        "for hours",
+        "for minutes"
+      ]
+    },
+    "10_expand_and_contract": {
+      "severity_in": [
+        "INFORMATIONAL",
+        "LOW",
+        "MEDIUM"
+      ],
+      "rules": [],
+      "forbidden_rules": [
+        "SS-R001",
+        "SS-R002",
+        "SS-R003"
+      ],
+      "statements": [
+        [
+          "EXECUTED",
+          null
+        ],
+        [
+          "EXECUTED",
+          null
+        ]
+      ],
+      "sandbox_status": "COMPLETED",
+      "broken_functions": [],
+      "max_broken": 0,
+      "rule_max_severity": {
+        "SS-R010": "INFORMATIONAL"
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "safer": "10_expand_and_contract",
+      "than": "03_rename_column",
+      "why": "keeps the old column; nothing the application uses disappears"
+    },
+    {
+      "safer": "10_expand_and_contract",
+      "than": "02_drop_column",
+      "why": "no destructive operation"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --color-bg: #0e1116;
+  --color-panel: #151a21;
+  --color-panel2: #1b222b;
+  --color-line: #28313c;
+  --color-line2: #34404e;
+  --color-ink: #d7dee7;
+  --color-muted: #8b98a8;
+  --color-faint: #5d6a7a;
+  --color-accent: #5aa9e6;
+  --color-sev-critical: #f0556a;
+  --color-sev-high: #f08a4b;
+  --color-sev-medium: #e6c14e;
+  --color-sev-low: #6cb8e6;
+  --color-sev-info: #8b98a8;
+  --color-sev-unverified: #b58cf0;
+  --color-ok: #4cc38a;
+}
+
+html, body, #root { height: 100%; }
+body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); font-size: 13px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+* { scrollbar-width: thin; scrollbar-color: var(--color-line2) transparent; }
+code, pre, .mono { font-family: var(--font-mono); }
+/* In the base layer so Tailwind text-* utilities on links can override it (unlayered rules beat every layer). */
+@layer base { a { color: var(--color-accent); } }
+.react-flow__attribution { display: none; }
+.react-flow__node { font-size: 11px; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }

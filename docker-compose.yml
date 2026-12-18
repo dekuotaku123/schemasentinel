@@ -1,0 +1,24 @@
+# SchemaSentinel's own application database (PostgreSQL). This is NOT the sandbox: the sandbox is a separate, disposable
+# instance that SchemaSentinel creates and deletes itself, and no migration is ever run against this database.
+# Required: POSTGRES_PASSWORD (set it in .env; scripts/demo.ps1 generates one).
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: schemasentinel-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-schemasentinel}
+      POSTGRES_DB: ${POSTGRES_DB:-schemasentinel}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env (see .env.example)}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"   # loopback only
+    volumes:
+      - schemasentinel-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-schemasentinel} -d $${POSTGRES_DB:-schemasentinel}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  schemasentinel-db-data:

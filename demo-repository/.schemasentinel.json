@@ -1,0 +1,3 @@
+{
+  "exclude": ["migrations/", "scenarios/", "seed/", "schema/"]
+}
