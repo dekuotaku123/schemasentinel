@@ -8,7 +8,7 @@ import type { AnalysisCtx } from "../components/AnalysisLayout";
 import { Button, Empty, ErrorBox, Notice, PageHeader, Panel, Pill, Spinner, StatusPill, Table, Td } from "../components/ui";
 
 const LAYER_LABEL: Record<string, string> = { database: "Database", table: "Table", column: "Column", model: "Application model", repository_function: "Repository function", service_function: "Service function" };
-const LAYER_COLOR: Record<string, string> = { database: "#5aa9e6", table: "#4cc38a", column: "#8b98a8", model: "#b58cf0", repository_function: "#e6c14e", service_function: "#f08a4b" };
+const LAYER_COLOR: Record<string, string> = { database: "#2e6bb3", table: "#2c8653", column: "#7a7266", model: "#7650c4", repository_function: "#a77d0c", service_function: "#e0592a" };
 const X_GAP = 270;
 const Y_GAP = 44;
 
@@ -57,16 +57,16 @@ export default function DependencyExplorer() {
     if (selected) { near.add(selected); g.data.edges.forEach((e) => { if (e.source === selected || e.target === selected) { near.add(e.source); near.add(e.target); } }); }
     const ns: Node[] = g.data.nodes.map((n) => ({
       id: n.id, position: pos[n.id], data: { label: n.label }, draggable: false,
-      style: { background: "#151a21", color: "#d7dee7", border: `1px solid ${LAYER_COLOR[n.layer]}`, borderRadius: 4, fontSize: 11, padding: "3px 8px", width: 220, opacity: selected && !near.has(n.id) ? 0.25 : 1,
+      style: { background: "#fcfaf4", color: "#1f1c18", border: `1px solid ${LAYER_COLOR[n.layer]}`, borderRadius: 4, fontSize: 11, padding: "3px 8px", width: 220, opacity: selected && !near.has(n.id) ? 0.25 : 1,
         boxShadow: n.id === selected ? `0 0 0 2px ${LAYER_COLOR[n.layer]}` : undefined },
       sourcePosition: "right" as never, targetPosition: "left" as never,
     }));
     const es: Edge[] = g.data.edges.map((e, i) => {
       const inferred = e.confidence !== "DIRECT";
       const on = !selected || e.source === selected || e.target === selected;
-      return { id: `${i}`, source: e.source, target: e.target, label: ["contains", "mapped_attr", "mapped_by"].includes(e.kind) ? undefined : e.kind, labelStyle: { fontSize: 9, fill: "#8b98a8" }, labelBgStyle: { fill: "#0e1116" },
-        style: { stroke: e.confidence === "UNRESOLVED" ? "#b58cf0" : inferred ? "#e6c14e" : "#5d6a7a", strokeDasharray: inferred ? "5 4" : undefined, strokeWidth: selected && on ? 1.8 : 1, opacity: on ? 1 : 0.15 },
-        markerEnd: { type: MarkerType.ArrowClosed, width: 12, height: 12, color: inferred ? "#e6c14e" : "#5d6a7a" } };
+      return { id: `${i}`, source: e.source, target: e.target, label: ["contains", "mapped_attr", "mapped_by"].includes(e.kind) ? undefined : e.kind, labelStyle: { fontSize: 9, fill: "#5f584d" }, labelBgStyle: { fill: "#f4f0e6" },
+        style: { stroke: e.confidence === "UNRESOLVED" ? "#7650c4" : inferred ? "#a77d0c" : "#958b7b", strokeDasharray: inferred ? "5 4" : undefined, strokeWidth: selected && on ? 1.8 : 1, opacity: on ? 1 : 0.15 },
+        markerEnd: { type: MarkerType.ArrowClosed, width: 12, height: 12, color: inferred ? "#a77d0c" : "#958b7b" } };
     });
     return { nodes: ns, edges: es };
   }, [g.data, selected]);
@@ -91,7 +91,7 @@ export default function DependencyExplorer() {
             <div style={{ height: "68vh" }}>
               <ReactFlow nodes={nodes} edges={edges} fitView minZoom={0.2} nodesDraggable={false} nodesConnectable={false} proOptions={{ hideAttribution: true }}
                 onNodeClick={(_, n) => setSelected(n.id)} onPaneClick={() => setSelected(undefined)}>
-                <Background color="#28313c" gap={24} /><Controls showInteractive={false} />
+                <Background color="#d8cfbd" gap={24} /><Controls showInteractive={false} />
               </ReactFlow>
             </div>
             {g.data!.truncated && <div className="border-t border-line p-2 text-sev-medium">The graph was truncated; filter by table to see everything.</div>}

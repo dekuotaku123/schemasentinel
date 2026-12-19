@@ -18,8 +18,8 @@ export default function AnalysisLayout() {
   const active = an.jobs.find((j) => ACTIVE.includes(j.status));
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-md border border-line bg-panel px-3 py-2">
-        <Link to={`/analyses/${an.id}/risk`} className="text-[14px] font-semibold text-ink no-underline">{an.name}</Link>
+      <div className="paper tape tape-c mb-5 flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
+        <Link to={`/analyses/${an.id}/risk`} className="display text-[20px] leading-none text-ink no-underline">{an.name}</Link>
         <StatusPill s={an.status} />
         <SeverityBadge s={an.overall_severity} />
         {an.overall_score != null && <span className="text-muted">score {an.overall_score}</span>}

@@ -46,7 +46,7 @@ function Switch({ on, busy, onToggle }: { on: boolean; busy: boolean; onToggle: 
   return (
     <button type="button" role="switch" aria-checked={on} aria-label="LLM requests" disabled={busy} onClick={onToggle}
       className={`relative inline-flex h-12 w-24 shrink-0 items-center rounded-full border transition-colors duration-300 ${on ? "border-ok/60 bg-ok/25" : "border-line2 bg-panel2"}`}>
-      <span className={`inline-flex size-10 items-center justify-center rounded-full shadow-lg transition-all duration-300 ${on ? "translate-x-[50px] bg-ok text-[#05140c]" : "translate-x-[3px] bg-line2 text-muted"}`}>
+      <span className={`inline-flex size-10 items-center justify-center rounded-full shadow-lg transition-all duration-300 ${on ? "translate-x-[50px] bg-ok text-white" : "translate-x-[3px] bg-line2 text-muted"}`}>
         {busy ? <Loader2 className="size-5 animate-spin" /> : <Power className="size-5" strokeWidth={2.5} />}
       </span>
     </button>

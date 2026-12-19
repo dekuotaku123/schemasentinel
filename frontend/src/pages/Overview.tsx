@@ -1,11 +1,38 @@
 import { Link } from "react-router-dom";
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { ArrowRight, Check, Plus } from "lucide-react";
 import { type AnalysisOut, type Finding, type LlmStatus, type Page, SEVERITIES, get } from "../lib/api";
 import { useAsync } from "../lib/hooks";
 import { fmtDuration, isHighRisk, relTime, sevColor } from "../lib/format";
-import { Empty, ErrorBox, Notice, PageHeader, Panel, SeverityBadge, Spinner, Stat, StatusPill, Table, Td } from "../components/ui";
+import { Empty, ErrorBox, SeverityBadge, Spinner, StatusPill, statusTone } from "../components/ui";
+import { AgentBlueprint, PinTitle, TerminalChrome } from "../components/board";
 
 interface CompatRow { id: string; status: string; backend?: string; data_provenance?: string; finished_at?: string; summary: { executed?: number; failed?: number; not_executed?: number; duration_ms?: number } }
+
+const sevText: Record<string, string> = { CRITICAL: "text-[#ff7a6e]", HIGH: "text-[#ffa36e]", MEDIUM: "text-[#ffd36e]", LOW: "text-[#8fc4ff]", INFORMATIONAL: "text-[#bdb6aa]", UNVERIFIED: "text-[#c9a8ff]" };
+
+function LatestTerminal({ a }: { a: AnalysisOut }) {
+  const counts = SEVERITIES.filter((s) => (a.finding_counts[s] ?? 0) > 0).map((s) => `${a.finding_counts[s]} ${s}`);
+  const done = Object.entries(a.stages).filter(([, v]) => v).map(([k]) => k.replace(/_/g, " "));
+  return (
+    <TerminalChrome title={`latest analysis · ${relTime(a.updated_at)}`}>
+      <div className="mono space-y-1 px-4 py-4 text-[12.5px] leading-relaxed">
+        <div><span className="text-[#9a948a]">$</span> analyze <span className="text-[#f2d49b]">"{a.name}"</span></div>
+        <div className="pt-1 text-[#9a948a]">[status]   <span className={statusTone(a.status) === "bad" ? "text-[#ff7a6e]" : statusTone(a.status) === "ok" ? "text-[#7fdca6]" : "text-[#ffd36e]"}>{a.status}</span>{a.mode ? ` · ${a.mode}` : ""}</div>
+        <div className="text-[#9a948a]">[stages]   <span className="text-[#e6e3dc]">{done.length ? done.join(", ") : "none yet"}</span></div>
+        <div className="text-[#9a948a]">[findings] <span className="text-[#e6e3dc]">{counts.length ? counts.join(" · ") : "none recorded"}</span></div>
+        <div className="pt-2">
+          Overall: {a.overall_severity ? <span className={`font-bold ${sevText[a.overall_severity]}`}>{a.overall_severity}</span> : <span className="text-[#9a948a]">not assessed</span>}
+          {a.overall_score != null && <span className="text-[#9a948a]"> (score {a.overall_score})</span>}
+        </div>
+        {a.error && <div className="truncate text-[#ff7a6e]" title={a.error}>! {a.error}</div>}
+      </div>
+      <div className="flex justify-end border-t border-white/[0.07] px-4 py-2">
+        <Link to={`/analyses/${a.id}/risk`} className="inline-flex items-center gap-1 text-[12px] font-medium text-[#ffb89a] no-underline hover:text-white">Open analysis<ArrowRight className="size-3.5" /></Link>
+      </div>
+    </TerminalChrome>
+  );
+}
 
 export default function Overview() {
   const q = useAsync(async () => {
@@ -31,70 +58,124 @@ export default function Overview() {
 
   return (
     <div>
-      <PageHeader title="Overview" subtitle="Every number below is read from the backend." actions={<Link to="/new" className="rounded border border-accent/60 bg-accent/15 px-2.5 py-1 text-[12px] font-medium text-accent no-underline">New analysis</Link>} />
+      <div className="mb-4 flex items-end justify-between gap-4">
+        <h1 className="display text-[22px] text-ink">Your workspace <span className="text-muted">(pin board)</span></h1>
+        <span className="hand hidden text-[13px] text-muted sm:inline">every number on this board is read from the backend ↘</span>
+      </div>
       {items.length === 0 ? (
-        <Empty title="No analyses yet" hint="Create an analysis to parse migrations, map application dependencies and test the migration in an isolated PostgreSQL." action={<Link to="/new">Create the first analysis</Link>} />
+        <Empty title="No analyses pinned yet" hint="Create an analysis to parse migrations, map application dependencies and test the migration in an isolated PostgreSQL." action={<Link to="/new" className="btn-orange px-4 py-2"><Plus className="size-4" />Create the first analysis</Link>} />
       ) : (
-        <>
-          <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-5">
-            <Stat label="Analyses" value={list.total} />
-            <Stat label="High-risk migrations" value={highRisk} sub="overall CRITICAL or HIGH" tone={highRisk ? "bad" : undefined} />
-            <Stat label="Critical findings" value={critical} tone={critical ? "bad" : undefined} />
-            <Stat label="Compatibility tested" value={`${tested} / ${list.total}`} sub="ran in a sandbox" />
-            <Stat label="Local AI" value={<span className="text-[16px]">{llm.status}</span>} sub={`${llm.model} · default mode ${llm.configured_mode}`} tone={llm.status === "ready" ? "ok" : "warn"} />
-          </div>
-          <div className="grid gap-4 lg:grid-cols-3">
-            <Panel title="Findings by severity" className="lg:col-span-1">
-              {totalFindings === 0 ? <div className="p-4 text-muted">No findings have been recorded yet.</div> : (
-                <div className="h-56">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={counts} layout="vertical" margin={{ left: 20, right: 12 }}>
-                      <XAxis type="number" allowDecimals={false} stroke="#5d6a7a" fontSize={11} />
-                      <YAxis type="category" dataKey="severity" stroke="#8b98a8" fontSize={11} width={96} />
-                      <Tooltip cursor={{ fill: "#1b222b" }} contentStyle={{ background: "#151a21", border: "1px solid #28313c", fontSize: 12 }} />
-                      <Bar dataKey="count" radius={[0, 3, 3, 0]}>{counts.map((c) => <Cell key={c.severity} fill={sevColor[c.severity]} />)}</Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              )}
-            </Panel>
-            <Panel title="Recent analyses" className="lg:col-span-2" pad={false}>
-              <Table head={["Name", "Status", "Severity", "Findings", "Created"]} dense>
-                {items.slice(0, 8).map((a) => (
-                  <tr key={a.id} className="hover:bg-panel2/50">
-                    <Td><Link to={`/analyses/${a.id}/risk`}>{a.name}</Link></Td><Td><StatusPill s={a.status} /></Td><Td><SeverityBadge s={a.overall_severity} /></Td>
-                    <Td>{Object.values(a.finding_counts).reduce((n, c) => n + (c ?? 0), 0)}</Td><Td className="text-muted">{relTime(a.created_at)}</Td>
-                  </tr>
+        <div className="masonry columns-1 md:columns-2 2xl:columns-3">
+          {/* hero note */}
+          <section className="paper dogear tape tape-r px-6 pb-7 pt-6">
+            <h2 className="display text-[38px] leading-[0.95] text-ink">Pre-flight radar<br />for your migrations.</h2>
+            <p className="mt-3 max-w-md text-[14px] text-muted">
+              {list.total} {list.total === 1 ? "analysis is" : "analyses are"} pinned here. {highRisk} {highRisk === 1 ? "is" : "are"} rated CRITICAL or HIGH; {tested} ran in a disposable sandbox.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2.5">
+              <Link to="/new" className="btn-orange px-4 py-2 text-[13.5px]"><Plus className="size-4" />New analysis</Link>
+              <Link to="/analyses" className="btn-paper px-4 py-2 text-[13.5px]">Browse all<ArrowRight className="size-4" /></Link>
+            </div>
+          </section>
+
+          {/* stats */}
+          <section className="paper tape tape-c grid grid-cols-2 divide-x divide-y divide-dashed divide-line2 overflow-hidden">
+            {[
+              { v: list.total, l: "Analyses" },
+              { v: highRisk, l: "High-risk migrations", bad: highRisk > 0 },
+              { v: critical, l: "Critical findings", bad: critical > 0 },
+              { v: `${tested}/${list.total}`, l: "Sandbox tested" },
+            ].map((s) => (
+              <div key={s.l} className="px-5 py-4">
+                <div className={`display text-[34px] leading-none tabular-nums ${s.bad ? "text-sev-critical" : "text-ink"}`}>{s.v}</div>
+                <div className="mt-1 text-[12.5px] text-muted">{s.l}</div>
+              </div>
+            ))}
+          </section>
+
+          {/* latest */}
+          <LatestTerminal a={items[0]} />
+
+          {/* agent blueprint */}
+          <section className="blueprint p-5">
+            <PinTitle light>13-node agent graph</PinTitle>
+            <div className="mt-3"><AgentBlueprint /></div>
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-[12px]">
+              <span className="rounded border border-white/40 bg-white/10 px-2 py-0.5">model: <b>{llm.model}</b></span>
+              <span className={`rounded border px-2 py-0.5 ${llm.status === "ready" ? "border-[#9ff0c0]/60 text-[#c8f7da]" : "border-[#ffd36e]/60 text-[#ffe6a8]"}`}>{llm.status}</span>
+              <span className="rounded border border-white/40 bg-white/10 px-2 py-0.5">default mode: {llm.configured_mode}</span>
+            </div>
+            {llm.status !== "ready" && <p className="mt-2 text-[12px] text-[#d9e6f5]">Live mode is unavailable: {llm.detail} Deterministic mode is unaffected.</p>}
+          </section>
+
+          {/* severity chart */}
+          <section className="paper p-5">
+            <PinTitle>Findings by severity</PinTitle>
+            {totalFindings === 0 ? <p className="mt-3 text-muted">No findings have been recorded yet.</p> : (
+              <div className="mt-3 h-52">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={counts} layout="vertical" margin={{ left: 8, right: 12 }}>
+                    <XAxis type="number" allowDecimals={false} stroke="#958b7b" fontSize={11} tickLine={false} />
+                    <YAxis type="category" dataKey="severity" stroke="#5f584d" fontSize={11} width={96} tickLine={false} />
+                    <Tooltip cursor={{ fill: "#f2ede1" }} contentStyle={{ background: "#fcfaf4", border: "1px solid #cfc5b1", borderRadius: 8, fontSize: 12 }} />
+                    <Bar dataKey="count" radius={[0, 4, 4, 0]} isAnimationActive={false}>{counts.map((c) => <Cell key={c.severity} fill={sevColor[c.severity]} />)}</Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </section>
+
+          {/* recent findings as a checklist */}
+          <section className="paper tape tape-l p-5">
+            <PinTitle>Recent findings</PinTitle>
+            {findings.length === 0 ? <p className="mt-3 text-muted">No findings yet. Run a risk assessment on an analysis.</p> : (
+              <ul className="mt-3 space-y-2.5">
+                {findings.slice(0, 8).map(({ f, a }) => (
+                  <li key={a.id + f.finding_id} className="flex items-start gap-2.5">
+                    <Check className="mt-0.5 size-4 shrink-0 text-ok" strokeWidth={3} />
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[13px] text-ink"><span className="mono text-[12px] text-muted">[{f.rule_id}]</span> {f.rule_name}</div>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[12px]">
+                        <SeverityBadge s={f.severity} /><span className="mono truncate text-muted">{f.schema_object}</span>
+                        <span className="text-faint">·</span><Link to={`/analyses/${a.id}/risk`} className="truncate">{a.name}</Link>
+                      </div>
+                    </div>
+                  </li>
                 ))}
-              </Table>
-            </Panel>
-            <Panel title="Recent findings" className="lg:col-span-2" pad={false}>
-              {findings.length === 0 ? <div className="p-4 text-muted">No findings yet. Run a risk assessment on an analysis.</div> : (
-                <Table head={["Severity", "Rule", "Object", "Analysis", "Verification"]} dense>
-                  {findings.map(({ f, a }) => (
-                    <tr key={a.id + f.finding_id} className="hover:bg-panel2/50">
-                      <Td><SeverityBadge s={f.severity} /></Td><Td mono>{f.rule_id}</Td><Td mono>{f.schema_object}</Td>
-                      <Td><Link to={`/analyses/${a.id}/risk`}>{a.name}</Link></Td><Td><StatusPill s={f.verification_status} /></Td>
-                    </tr>
-                  ))}
-                </Table>
-              )}
-            </Panel>
-            <Panel title="Compatibility test results" pad={false}>
-              {compat.length === 0 ? <div className="p-4 text-muted">No migration has been executed in the sandbox yet.</div> : (
-                <Table head={["Analysis", "Result", "Stmts", "Time"]} dense>
-                  {compat.map(({ a, t }) => (
-                    <tr key={t.id}>
-                      <Td><Link to={`/analyses/${a.id}/compatibility`}>{a.name.slice(0, 24)}</Link></Td><Td><StatusPill s={t.status} /></Td>
-                      <Td className="text-[12px]">{t.summary.executed ?? 0} ok / {t.summary.failed ?? 0} failed</Td><Td className="text-muted">{fmtDuration(t.summary.duration_ms)}</Td>
-                    </tr>
-                  ))}
-                </Table>
-              )}
-            </Panel>
-          </div>
-          {llm.status !== "ready" && <div className="mt-4"><Notice kind="warn">Live (model-assisted) mode is unavailable: {llm.detail} Deterministic mode is unaffected.</Notice></div>}
-        </>
+              </ul>
+            )}
+          </section>
+
+          {/* recent analyses */}
+          <section className="paper p-5">
+            <PinTitle>Recent analyses</PinTitle>
+            <ul className="mt-3 divide-y divide-dashed divide-line2">
+              {items.slice(0, 8).map((a) => (
+                <li key={a.id} className="flex items-center gap-2.5 py-2">
+                  <SeverityBadge s={a.overall_severity} />
+                  <Link to={`/analyses/${a.id}/risk`} className="min-w-0 flex-1 truncate font-medium text-ink no-underline hover:text-accent-ink">{a.name}</Link>
+                  <StatusPill s={a.status} />
+                  <span className="w-16 text-right text-[11.5px] text-faint">{relTime(a.created_at)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {/* compatibility */}
+          <section className="paper p-5">
+            <PinTitle>Sandbox test results</PinTitle>
+            {compat.length === 0 ? <p className="mt-3 text-muted">No migration has been executed in the sandbox yet.</p> : (
+              <ul className="mt-3 space-y-2">
+                {compat.map(({ a, t }) => (
+                  <li key={t.id} className="rounded-md border border-line bg-white/60 px-3 py-2">
+                    <div className="flex items-center gap-2"><Link to={`/analyses/${a.id}/compatibility`} className="min-w-0 flex-1 truncate">{a.name}</Link><StatusPill s={t.status} /></div>
+                    <div className="mt-0.5 text-[12px] text-muted">{t.summary.executed ?? 0} executed · {t.summary.failed ?? 0} failed · {fmtDuration(t.summary.duration_ms)}</div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
       )}
     </div>
   );

@@ -10,7 +10,7 @@ type Method = "upload" | "repository" | "git";
 interface Roots { roots: { root: string; exists: boolean; subdirectories: string[] }[] }
 interface Candidates { repository: string; files: string[]; truncated: boolean }
 
-const field = "w-full rounded border border-line2 bg-[#0b0e13] px-2 py-1.5 text-ink placeholder:text-faint focus:border-accent focus:outline-none";
+const field = "w-full rounded border border-line2 bg-white px-2 py-1.5 text-ink placeholder:text-faint focus:border-accent focus:outline-none";
 
 function Order({ names, setNames }: { names: string[]; setNames: (n: string[]) => void }) {
   const mv = (i: number, d: number) => { const a = [...names]; const j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; setNames(a); };

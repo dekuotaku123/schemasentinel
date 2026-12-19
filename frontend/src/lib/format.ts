@@ -9,7 +9,7 @@ export const sevClass: Record<Severity, string> = {
   UNVERIFIED: "text-sev-unverified border-sev-unverified/50 bg-sev-unverified/10",
 };
 export const sevColor: Record<Severity, string> = {
-  CRITICAL: "#f0556a", HIGH: "#f08a4b", MEDIUM: "#e6c14e", LOW: "#6cb8e6", INFORMATIONAL: "#8b98a8", UNVERIFIED: "#b58cf0",
+  CRITICAL: "#c8352e", HIGH: "#d9622b", MEDIUM: "#c99a1e", LOW: "#2f6fb3", INFORMATIONAL: "#a39a8b", UNVERIFIED: "#7650c4",
 };
 
 export function fmtTime(iso?: string | null): string {
