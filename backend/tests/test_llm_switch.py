@@ -11,6 +11,7 @@ from app.agents.config import AgentConfig
 from app.agents.llm import LLMError, LLMUnavailable, OllamaLLM, build_llm, llm_status
 from app.api import admin
 from app.core.errors import ApiError
+from app.core.settings import ADMIN_TOKEN_MIN_LENGTH
 from app.core.llm_switch import switch
 
 CFG = AgentConfig(ollama_base_url="http://127.0.0.1:9")
@@ -100,7 +101,7 @@ def _app(token: str) -> TestClient:
 
     class S:
         admin_token = token
-        admin_enabled = len(token.strip()) >= 16
+        admin_enabled = len(token.strip()) >= ADMIN_TOKEN_MIN_LENGTH
 
     app.state.settings = S()
 

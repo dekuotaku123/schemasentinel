@@ -1,6 +1,6 @@
 """Administrator API (/api/v1/admin): currently the LLM switch.
 
-Access needs `Authorization: Bearer <SS_ADMIN_TOKEN>`.  Without a configured token (>= 16 characters) every admin endpoint answers
+Access needs `Authorization: Bearer <SS_ADMIN_TOKEN>`.  Without a configured token (>= 12 characters) every admin endpoint answers
 403 `admin_disabled`, so a default install exposes nothing.  Repeated wrong tokens from one client are throttled (429).
 """
 
