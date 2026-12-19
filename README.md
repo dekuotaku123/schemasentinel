@@ -2,6 +2,8 @@
 
 **Agentic database-migration risk analysis and compatibility verification for PostgreSQL.**
 
+**Live demo:** [schemasentinel-0yu2.onrender.com](https://schemasentinel-0yu2.onrender.com/)
+
 SchemaSentinel reads a proposed migration (plain SQL or Alembic), the schema it will run against and the application code that uses that schema.
 It explains what the migration changes, which application code it can break, and what it could not establish. Where it is allowed to, it
 runs the migration in a **disposable PostgreSQL instance** and checks the application's queries against the result.
